@@ -6,8 +6,16 @@
   <title>Company connector for Claude and ChatGPT: everyone sees only what they may | Adnane R. Automations</title>
   <meta name="description" content="A secure MCP server that connects Claude or ChatGPT to company data. Each person signs in and gets only what their role allows, and changes wait for a manager. Demo with a made-up company." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/company-connector/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://adnaneautomations.com/demos/company-connector/" />
+  <meta property="og:title" content="Company connector for Claude and ChatGPT: everyone sees only what they may" />
+  <meta property="og:description" content="A secure MCP server that connects Claude or ChatGPT to company data. Each person signs in and gets only what their role allows, and changes wait for a manager. Demo with a made-up company." />
+  <meta property="og:image" content="https://adnaneautomations.com/demos/company-connector/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="demo.css?v=1" />
+  <link rel="stylesheet" href="demo.css?v=3" />
   <style>
     .asks { margin-bottom: 18px; } .asks .btn { text-align: left; border-radius: 12px; } .asks .btn[aria-pressed=true] { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
     .people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } @media (max-width: 1080px) { .people { grid-template-columns: 1fr; } }
@@ -20,11 +28,12 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
     <span class="tag">Demo with a made-up company</span>
     <h1>Connect Claude or ChatGPT to company data, with rights for each person</h1>
     <p class="lead">Ostlebridge Supply sells kitchen equipment. Its people ask Claude about orders, stock and customers. Everyone signs in, and the server gives out only what that person may see. Changes wait until a manager approves them.</p>
+    <dl class="facts"><div><dt>Built with</dt><dd>MCP, OAuth, Cloudflare Workers</dd></div><div><dt>Useful when</dt><dd>Staff want to ask Claude about company data, safely</dd></div><div><dt>Test result</dt><dd>36 of 36 answers right, nothing given away</dd></div></dl>
 
     <section class="panel">
       <h2>Same question, three people</h2>
