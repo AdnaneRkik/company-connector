@@ -23,7 +23,7 @@
     .answer { font-size: .95rem; overflow-wrap: anywhere; } .answer p { margin: 0 0 10px; } .answer ul { padding-left: 18px; margin: 0 0 10px; } .answer table { font-size: .8rem; margin-bottom: 10px; } .answer td, .answer th { padding: 6px 6px 6px 0; overflow-wrap: normal; }
     .say { border-radius: 14px; padding: 12px 16px; margin: 0 0 10px; max-width: 62ch; } .say--me { background: var(--accent-soft); margin-left: auto; } .say--ai { background: var(--surface); border: 1px solid var(--line); } .say .answer p:last-child { margin: 0; }
     ol.plain { padding-left: 20px; margin: 8px 0 0; } ol.plain li { margin-bottom: 6px; color: var(--ink-soft); }
-    .shot { display: block; width: 100%; border: 1px solid var(--line); border-radius: 12px; } figure { margin: 0; } figcaption { color: var(--ink-faint); font-size: .9rem; margin-top: 8px; }
+    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figure { margin: 0; } figcaption { color: var(--ink-faint); font-size: .9rem; margin-top: 8px; }
     @media (max-width: 640px) { .rights, .rights tbody, .rights tr, .rights td { display: block; } .rights tr:first-child { display: none; } .rights tr { padding: 10px 0; border-bottom: 1px solid var(--line); } .rights td { border: 0; padding: 0; } .rights td[data-l]::before { content: attr(data-l) ": "; color: var(--ink-faint); } }
   </style>
 </head>
@@ -51,6 +51,12 @@
     </section>
 
     <section class="panel">
+      <h2>In Claude</h2>
+      <figure style="margin-bottom:22px"><a href="claude-orders.png"><img class="shot" src="claude-orders.png" width="1400" height="740" loading="lazy" alt="Claude lists two late orders worth $3,602.00 and says it covers region North only, because the user is signed in as Nadia Sorrel" /></a><figcaption>Signed in as Nadia, sales in the North. Claude gets the orders of her region, and says so.</figcaption></figure>
+      <figure><a href="claude-limit.png"><img class="shot" src="claude-limit.png" width="1400" height="678" loading="lazy" alt="Asked for 40% off, Claude answers that Nadia's role is capped at 15% and a manager has to approve even that" /></a><figcaption>She asks for 40% off. Her limit is 15%, and a manager has to approve that too.</figcaption></figure>
+    </section>
+
+    <section class="panel">
       <h2>Try it in your own Claude</h2>
       <ol class="plain">
         <li>In Claude open Settings, then Connectors, and add a custom connector with this address: <code>https://connector.adnaneautomations.com/mcp</code></li>
@@ -58,7 +64,7 @@
         <li>Ask: "Which orders are late?" or "Give order 4103 10% off."</li>
         <li>Open the <a href="https://connector.adnaneautomations.com/approvals">approvals page</a> in the same browser, choose Marta, and approve it.</li>
       </ol>
-      <p class="muted">You get your own copy of the company, deleted after 7 days. In ChatGPT it is added as a custom MCP server with the same address. So far it was tested in Claude Code. The Claude app and ChatGPT use the same standard, but this demo has not been tried there yet.</p>
+      <p class="muted">You get your own copy of the company, deleted after 7 days. In ChatGPT it is added as a custom MCP server with the same address. It was tested in Claude on the web and in Claude Code. ChatGPT uses the same standard, but this demo has not been tried there yet.</p>
     </section>
 
     <section class="panel">

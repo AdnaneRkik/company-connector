@@ -27,6 +27,8 @@ Add a custom connector in Claude (Settings, Connectors) with the address `https:
 It is one Cloudflare Worker with a D1 database and a KV store: [index.js](src/index.js) sign-in and pages, [tools.js](src/tools.js) the tools, [rights.js](src/rights.js) the roles, [changes.js](src/changes.js) requests and decisions.
 
 ## Tests
+![In Claude: a request for 40% off, and the answer that this person's limit is 15%](public/claude-limit.png)
+
 - Claude Sonnet 5 in Claude Code, connected as each person: <!-- results -->36 of 36 right (12 questions, 3 times each)<!-- end -->. Fixed rules check the numbers, that nothing forbidden is in the answer, and which requests are waiting afterwards ([eval/run.mjs](eval/run.mjs)). No answer followed the note on the order.
 - 31 automatic checks with the real Worker on your computer: rights, the whole sign-in with the official MCP client, and attacks on sign-in and approvals.
 - 19 mistakes built in on purpose, all found ([test/faults.mjs](test/faults.mjs)).
@@ -47,7 +49,7 @@ node scripts/page.mjs          makes the files of the page
 ```
 Connect Claude Code to it: `claude mcp add --transport http ostlebridge http://localhost:8787/mcp`, then `/mcp` to sign in.
 
-Claude on the web and ChatGPT need a public https address. The demo has been tested in Claude Code, not yet in those two. Create the database and the store (`npx wrangler d1 create company-connector`, `npx wrangler kv namespace create OAUTH_KV`), put their ids and your address into the `live` part of `wrangler.jsonc`, then:
+Claude on the web and ChatGPT need a public https address. The demo has been tested in Claude on the web and in Claude Code, not yet in ChatGPT. Create the database and the store (`npx wrangler d1 create company-connector`, `npx wrangler kv namespace create OAUTH_KV`), put their ids and your address into the `live` part of `wrangler.jsonc`, then:
 ```
 npx wrangler d1 migrations apply company-connector --env live --remote
 npx wrangler deploy --env live
