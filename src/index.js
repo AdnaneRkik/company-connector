@@ -14,7 +14,8 @@ const html = (body, status = 200, headers = {}) => new Response(body, { status, 
 
 // ---------- Limits for the public demo. The free plan of Cloudflare allows 1,000 writes a day into the sign-in store. ----------
 const count = async (env, what) => (await env.DB.prepare("INSERT INTO counters (day, what, n) VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET n = n + 1 RETURNING n").bind(new Date().toISOString().slice(0, 10), what).first()).n;
-const PER_DAY = { register: 300, allow: 120 };
+const PER_DAY = { register: 200, open: 250, allow: 110, visit: 2000 };
+const full = () => html(message("Too many visitors today", "This free demo has reached its limit. Please come back tomorrow."), 429);
 async function tooMany(request, env, what) {
   if (env.LIMIT && !(await env.LIMIT.limit({ key: `${what}:${request.headers.get("CF-Connecting-IP")}` })).success) return true;
   return (await count(env, what)) > Number(env[`MAX_${what.toUpperCase()}`] || PER_DAY[what]);
@@ -43,6 +44,7 @@ async function authorize(request, env) {
   const oauth = env.OAUTH_PROVIDER;
   if (request.method === "GET") {
     const wish = await oauth.parseAuthRequest(request), details = await oauth.describeConsent(wish);
+    if (await tooMany(request, env, "open")) return full(); // the next line writes into the sign-in store
     const session = await readSession(request, env), consent = await oauth.beginConsent(wish);
     for (const [k, v] of Object.entries(SAFE)) consent.headers.set(k, v);
     // Without form-action: Allow sends the browser on to the app, and that rule would block it.
@@ -54,7 +56,7 @@ async function authorize(request, env) {
   if (form.get("decision") !== "allow") return new Response(null, { status: 302, headers: (await oauth.denyConsent(request, handle)).headers });
   const person = Object.hasOwn(PEOPLE, String(form.get("person"))) && PEOPLE[form.get("person")];
   if (!person) return html(message("Who are you?", "Please go back and choose one of the three people."), 400);
-  if (await tooMany(request, env, "allow")) return html(message("Too many visitors today", "This free demo has reached its limit. Please come back tomorrow."), 429);
+  if (await tooMany(request, env, "allow")) return full();
   const approved = await oauth.approveConsent(request, handle, { scope: ["read", "offline_access", ...(form.getAll("scope").includes("changes") ? ["changes"] : [])] });
   const session = (await readSession(request, env)) || (await newSession(env));
   await setPerson(env, session, person.id);
@@ -87,6 +89,7 @@ async function approvals(request, env) {
       else { await oauth.revokeGrant(String(form.get("grant")), `${session.workspace}.${form.get("person")}`); await writeLog(env, session.workspace, me, "Approvals page", `take away access of ${form.get("person")}`, "ok"); notice = { text: "This app no longer has access." }; }
     }
   } else if (request.method !== "GET") return html(message("Not possible", "This address only shows a page."), 405);
+  if (!session && (await tooMany(request, env, "visit"))) return full();
   session ||= await newSession(env);
   const me = PEOPLE[session.person], boss = rightsOf(me).approves;
   const [requests, log, ...grants] = await Promise.all([

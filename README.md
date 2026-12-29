@@ -7,7 +7,7 @@ This is a demo. Ostlebridge Supply, a wholesaler for kitchen equipment, and all 
 ![The page: one question, and the answers for sales, warehouse and manager](public/preview.png)
 
 ## Try it
-Add a custom connector in Claude (Settings, Connectors) with the address `https://connector.adnaneautomations.com/mcp`. Choose who you want to be, and ask "Which orders are late?" or "Give order 4103 10% off." Then approve it on the [approvals page](https://connector.adnaneautomations.com/approvals), in the same browser. Every visitor gets a copy of the company, deleted after 7 days.
+Add a custom connector in Claude (Settings, Connectors) with the address `https://connector.adnaneautomations.com/mcp`. Choose who you want to be, and ask "Which orders are late?" or "Give order 4103 10% off." Then open the [approvals page](https://connector.adnaneautomations.com/approvals) in the same browser, choose Marta, the manager, and approve it. Every visitor gets a copy of the company, deleted after 7 days.
 
 ## Who may do what
 | Person | Sees | Does not see | May ask for |

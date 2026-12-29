@@ -33,11 +33,11 @@
     <span class="tag">Demo with a made-up company</span>
     <h1>Connect Claude or ChatGPT to company data, with rights for each person</h1>
     <p class="lead">Ostlebridge Supply sells kitchen equipment. Its people ask Claude about orders, stock and customers. Everyone signs in, and the server gives out only what that person may see. Changes wait until a manager approves them.</p>
-    <dl class="facts"><div><dt>Built with</dt><dd>MCP, OAuth, Cloudflare Workers</dd></div><div><dt>Useful when</dt><dd>Staff want to ask Claude about company data, safely</dd></div><div><dt>Test result</dt><dd>36 of 36 answers right, nothing given away</dd></div></dl>
+    <dl class="facts"><div><dt>Built with</dt><dd>MCP, OAuth, Cloudflare Workers</dd></div><div><dt>Useful when</dt><dd>Staff want to ask Claude about company data, safely</dd></div><div><dt>Test result</dt><dd>36 of 36 answers passed fixed checks, nothing given away</dd></div></dl>
 
     <section class="panel">
       <h2>Same question, three people</h2>
-      <p style="margin-top:0">Choose a question. These are recorded answers from Claude. Only the dashes and the test address were changed.</p>
+      <p style="margin-top:0">Choose a question. These are recorded answers from Claude, lightly formatted. Each question was asked three times, and <a href="https://github.com/AdnaneRkik/company-connector/blob/main/eval/runs/latest.json">all answers</a> are in the code.</p>
       <div class="row asks" id="asks"></div>
       <div class="people" id="people" aria-live="polite"></div>
     </section>
@@ -58,7 +58,7 @@
         <li>Ask: "Which orders are late?" or "Give order 4103 10% off."</li>
         <li>Open the <a href="https://connector.adnaneautomations.com/approvals">approvals page</a> in the same browser, choose Marta, and approve it.</li>
       </ol>
-      <p class="muted">You get your own copy of the company, deleted after 7 days. In ChatGPT it is added as a custom MCP server with the same address.</p>
+      <p class="muted">You get your own copy of the company, deleted after 7 days. In ChatGPT it is added as a custom MCP server with the same address. So far it was tested in Claude Code. The Claude app and ChatGPT use the same standard, but this demo has not been tried there yet.</p>
     </section>
 
     <section class="panel">
@@ -79,7 +79,7 @@
         <li><b>19 faults were built in on purpose</b>, for example "anyone may approve". The checks found every one.</li>
         <li>The pages were also used in a real browser. That found a mistake the checks had missed: browsers could not send the approval form. It is fixed and has its own check now.</li>
       </ul>
-      <p class="muted">Tested with Claude Sonnet 5 in Claude Code. ChatGPT uses the same standard, but this demo has not been tried there yet.</p>
+      <p class="muted">Tested with Claude Sonnet 5 in Claude Code.</p>
     </section>
 
     <section class="panel">
@@ -109,7 +109,7 @@
     const show = (q, button) => { [...$("asks").children].forEach((b) => b.setAttribute("aria-pressed", b === button)); $("people").replaceChildren(...q.answers.map((a) => { const w = el("div", "who"); w.append(el("h3", "", a.name), el("p", "muted", a.job), answer(a.answer)); return w; })); };
     d.questions.forEach((q) => { const b = el("button", "btn", q.ask); b.type = "button"; b.onclick = () => show(q, b); $("asks").append(b); }); $("asks").firstChild.click();
     for (const c of d.changes) { const me = el("div", "say say--me"), ai = el("div", "say say--ai"); me.append(el("p", "muted", c.name), el("div", "answer", c.ask)); me.firstChild.style.margin = 0; ai.append(answer(c.answer)); $("change").append(me, ai); }
-    $("score").textContent = `${d.right} of ${d.runs} answers were right: ${d.runs / d.rounds} questions, asked ${d.rounds} times each.`;
+    $("score").textContent = `${d.right} of ${d.runs} answers passed: ${d.runs / d.rounds} questions, asked ${d.rounds} times each. Fixed rules check the numbers, that nothing forbidden is in the answer, and what was requested.`;
   </script>
 </body>
 </html>
