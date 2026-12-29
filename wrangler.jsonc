@@ -7,5 +7,20 @@
   "vars": { "BASE_URL": "http://localhost:8787" },
   "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "local" }],
   "d1_databases": [{ "binding": "DB", "database_name": "company-connector", "database_id": "local", "migrations_dir": "migrations" }],
-  "triggers": { "crons": ["17 3 * * *"] }
+  "triggers": { "crons": ["17 3 * * *"] },
+  // The public demo: npx wrangler deploy --env live. For your own, use your address and the ids that wrangler shows when it creates the store and the database.
+  "env": {
+    "live": {
+      "name": "company-connector",
+      "vars": { "BASE_URL": "https://connector.adnaneautomations.com" },
+      "routes": [{ "pattern": "connector.adnaneautomations.com", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
+      "observability": { "enabled": true },
+      "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "7285935cbdf04daabe3ed04e0a1319e4" }],
+      "d1_databases": [{ "binding": "DB", "database_name": "company-connector", "database_id": "c7c7aa9c-eee1-4e13-ab07-c3c337a918e5", "migrations_dir": "migrations" }],
+      "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 20, "period": 60 } }],
+      "triggers": {} // the first new visitor of the day starts the cleanup
+    }
+  }
 }

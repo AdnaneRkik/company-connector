@@ -22,6 +22,7 @@ const FAULTS = [
   ["browsers cannot send the approval form", "index.js", '"Referrer-Policy": "same-origin"', '"Referrer-Policy": "no-referrer"'],
   ["made-up people are accepted", "index.js", 'Object.hasOwn(PEOPLE, String(form.get("person"))) && PEOPLE[form.get("person")]', 'PEOPLE[form.get("person")]'],
   ["names can put code into the pages", "pages.js", 'String(v ?? "").replace(/[&<>"\']/g, (c) => `&#${c.charCodeAt(0)};`)', 'String(v ?? "")'],
+  ["no limit for new apps", "index.js", "return (await count(env, what)) > Number(", "return (await count(env, what)) < 0 && Number("],
   ["the cleanup deletes what is new", "index.js", "DELETE FROM ${t} WHERE created < ?", "DELETE FROM ${t} WHERE created > ?"],
 ];
 let missed = 0;
@@ -36,6 +37,8 @@ async function worker(n) {
     writeFileSync(path, code.replace(right, () => wrong));
     const out = await new Promise((done) => { let o = ""; const p = spawn(process.execPath, ["--test", "test/rights.test.mjs", "test/server.test.mjs"], { cwd: dir, env: { ...process.env, TEST_PORT: 8800 + n } }); p.stdout.on("data", (d) => (o += d)); p.on("close", () => done(o)); });
     writeFileSync(path, code);
+    // A server that did not start is no proof that the tests noticed the mistake
+    if (/did not start/.test(out)) { jobs.push(job); continue; }
     const by = [...new Set([...out.matchAll(/^✖ (.+?) \(/gm)].map((m) => m[1]))];
     if (!by.length) missed++;
     console.log(by.length ? "found " : "MISSED", `${name}: ${by[0] || ""}${by.length > 1 ? ` and ${by.length - 1} more` : ""}`);

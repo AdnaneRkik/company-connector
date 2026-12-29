@@ -1,5 +1,5 @@
 // One Cloudflare Worker: sign-in (OAuth 2.1), the MCP server at /mcp and the approvals page.
-import { env as settings } from "cloudflare:workers";
+import { env as settings, waitUntil } from "cloudflare:workers";
 import { OAuthProvider, AuthorizationError, CimdFetchError } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "agents/mcp/server";
 import { PEOPLE, rightsOf } from "./rights.js";
@@ -12,6 +12,14 @@ const BASE = settings.BASE_URL, WEEK = 7 * 86400;
 const SAFE = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "same-origin", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" };
 const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { ...SAFE, ...headers } });
 
+// ---------- Limits for the public demo. The free plan of Cloudflare allows 1,000 writes a day into the sign-in store. ----------
+const count = async (env, what) => (await env.DB.prepare("INSERT INTO counters (day, what, n) VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET n = n + 1 RETURNING n").bind(new Date().toISOString().slice(0, 10), what).first()).n;
+const PER_DAY = { register: 300, allow: 120 };
+async function tooMany(request, env, what) {
+  if (env.LIMIT && !(await env.LIMIT.limit({ key: `${what}:${request.headers.get("CF-Connecting-IP")}` })).success) return true;
+  return (await count(env, what)) > Number(env[`MAX_${what.toUpperCase()}`] || PER_DAY[what]);
+}
+
 // ---------- Browser session: which copy of the demo, and which person ----------
 const COOKIE = "__Host-ostlebridge";
 const random = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, "-").replace(/\//g, "_");
@@ -23,6 +31,7 @@ async function readSession(request, env) {
   return row && { ...row, key, token: await hash(`form:${key}`) };
 }
 async function newSession(env) {
+  if ((await count(env, "visitors")) === 1) waitUntil(cleanUp(env));
   const key = random(), row = { id: await hash(key), workspace: random(), person: "marta" };
   await env.DB.prepare("INSERT INTO sessions (id, workspace, person, created) VALUES (?, ?, ?, ?)").bind(row.id, row.workspace, row.person, Date.now()).run();
   return { ...row, key, token: await hash(`form:${key}`), cookie: `${COOKIE}=${key}; Path=/; Max-Age=${WEEK}; HttpOnly; Secure; SameSite=Lax` };
@@ -45,6 +54,7 @@ async function authorize(request, env) {
   if (form.get("decision") !== "allow") return new Response(null, { status: 302, headers: (await oauth.denyConsent(request, handle)).headers });
   const person = Object.hasOwn(PEOPLE, String(form.get("person"))) && PEOPLE[form.get("person")];
   if (!person) return html(message("Who are you?", "Please go back and choose one of the three people."), 400);
+  if (await tooMany(request, env, "allow")) return html(message("Too many visitors today", "This free demo has reached its limit. Please come back tomorrow."), 429);
   const approved = await oauth.approveConsent(request, handle, { scope: ["read", "offline_access", ...(form.getAll("scope").includes("changes") ? ["changes"] : [])] });
   const session = (await readSession(request, env)) || (await newSession(env));
   await setPerson(env, session, person.id);
@@ -121,11 +131,18 @@ const provider = new OAuthProvider({
   clientIdMetadataDocumentEnabled: true, accessTokenTTL: 3600, refreshTokenTTL: WEEK, clientRegistrationTTL: 30 * 86400,
 });
 
+/** Deletes what is older than a week. */
+async function cleanUp(env) {
+  const old = Date.now() - WEEK * 1000;
+  await env.DB.batch([...["sessions", "requests", "log"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE created < ?`).bind(old)), env.DB.prepare("DELETE FROM counters WHERE day < ?").bind(new Date(old).toISOString().slice(0, 10))]);
+  await provider.purgeExpiredData(env);
+}
+
 export default {
-  fetch: (request, env, ctx) => provider.fetch(request, env, ctx),
-  async scheduled(event, env) {
-    const old = Date.now() - WEEK * 1000;
-    await env.DB.batch(["sessions", "requests", "log"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE created < ?`).bind(old)));
-    await provider.purgeExpiredData(env);
+  async fetch(request, env, ctx) {
+    if (request.method === "POST" && new URL(request.url).pathname === "/oauth/register" && (await tooMany(request, env, "register")))
+      return Response.json({ error: "temporarily_unavailable", error_description: "This demo has reached its limit. Please try again later." }, { status: 429 });
+    return provider.fetch(request, env, ctx);
   },
+  scheduled: (event, env) => cleanUp(env),
 };

@@ -8,3 +8,5 @@ CREATE TABLE requests (
 CREATE UNIQUE INDEX one_waiting ON requests (workspace, kind, target) WHERE status = 'waiting';
 CREATE TABLE log (id INTEGER PRIMARY KEY AUTOINCREMENT, workspace TEXT NOT NULL, person TEXT NOT NULL, app TEXT NOT NULL, what TEXT NOT NULL, result TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE INDEX log_by_workspace ON log (workspace, created);
+-- How often something happened today, for the limits of the public demo.
+CREATE TABLE counters (day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, what));

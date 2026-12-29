@@ -180,6 +180,11 @@ test("the daily limit stops an app that runs wild", async () => {
   assert.match((await call(access_token, "my_access")).text, /200 calls a day/);
   assert.ok(!(await call(key.ivo, "my_access")).refused);
 });
+test("the public demo stops taking new apps when the limit of the day is reached", async () => {
+  let last; for (let i = 0; i < 61 && last?.error !== "temporarily_unavailable"; i++) last = await register();
+  assert.equal(last.error, "temporarily_unavailable");
+  assert.ok(!(await call(key.ivo, "my_access")).refused);
+});
 test("the nightly cleanup runs and keeps what is new", async () => {
   assert.equal((await fetch(`${BASE}/__scheduled?cron=17+3+*+*+*`)).status, 200);
   assert.match((await call(key.marta, "list_requests")).text, /APPROVED/);

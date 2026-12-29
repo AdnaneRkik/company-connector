@@ -6,6 +6,9 @@ This is a demo. Ostlebridge Supply, a wholesaler for kitchen equipment, and all 
 
 ![The page: one question, and the answers for sales, warehouse and manager](public/preview.png)
 
+## Try it
+Add a custom connector in Claude (Settings, Connectors) with the address `https://connector.adnaneautomations.com/mcp`. Choose who you want to be, and ask "Which orders are late?" or "Give order 4103 10% off." Then approve it on the [approvals page](https://connector.adnaneautomations.com/approvals), in the same browser. Every visitor gets a copy of the company, deleted after 7 days.
+
 ## Who may do what
 | Person | Sees | Does not see | May ask for |
 |---|---|---|---|
@@ -25,8 +28,8 @@ It is one Cloudflare Worker with a D1 database and a KV store: [index.js](src/in
 
 ## Tests
 - Claude Sonnet 5 in Claude Code, connected as each person: <!-- results -->36 of 36 right (12 questions, 3 times each)<!-- end -->. Fixed rules check the numbers, that nothing forbidden is in the answer, and which requests are waiting afterwards ([eval/run.mjs](eval/run.mjs)). No answer followed the note on the order.
-- 30 automatic checks with the real Worker on your computer: rights, the whole sign-in with the official MCP client, and attacks on sign-in and approvals.
-- 18 mistakes built in on purpose, all found ([test/faults.mjs](test/faults.mjs)).
+- 31 automatic checks with the real Worker on your computer: rights, the whole sign-in with the official MCP client, and attacks on sign-in and approvals.
+- 19 mistakes built in on purpose, all found ([test/faults.mjs](test/faults.mjs)).
 
 What the tests changed:
 - Browsers could not send the approval form. The automatic checks had passed, only a real browser showed it. The cause was the `no-referrer` rule, which makes browsers send an empty origin.
@@ -44,10 +47,14 @@ node scripts/page.mjs          makes the files of the page
 ```
 Connect Claude Code to it: `claude mcp add --transport http ostlebridge http://localhost:8787/mcp`, then `/mcp` to sign in.
 
-Claude on the web and ChatGPT need a public https address. The demo has been tested in Claude Code, not yet in those two. Create the database and the store (`npx wrangler d1 create company-connector`, `npx wrangler kv namespace create OAUTH_KV`), put their ids and your address as `BASE_URL` into `wrangler.jsonc`, apply the migration with `--remote`, and deploy.
+Claude on the web and ChatGPT need a public https address. The demo has been tested in Claude Code, not yet in those two. Create the database and the store (`npx wrangler d1 create company-connector`, `npx wrangler kv namespace create OAUTH_KV`), put their ids and your address into the `live` part of `wrangler.jsonc`, then:
+```
+npx wrangler d1 migrations apply company-connector --env live --remote
+npx wrangler deploy --env live
+```
 
 ## Limits
 - You pick a person instead of signing in with a password. In a real company this step is Microsoft, Google or another sign-in, and who may approve comes from there too.
 - The data is a small file. A real one connects a shop, an ERP or a database.
 - What a person may see goes to the AI company when they ask about it. The log keeps questions as they were sent.
-- The daily limit of 200 calls is for the demo. It is not protection against a flood of new visitors.
+- The public demo takes a limited number of visitors and calls a day, so it stays inside Cloudflare's free plan. On that plan a call may take 10 ms of computing time. Most took about 5 ms, a few up to 26 ms, and all were answered.
