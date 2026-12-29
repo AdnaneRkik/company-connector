@@ -1,0 +1,11 @@
+{
+  "name": "company-connector",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The address people enter in Claude or ChatGPT, without /mcp. Every access key is bound to it.
+  "vars": { "BASE_URL": "http://localhost:8787" },
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "local" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "company-connector", "database_id": "local", "migrations_dir": "migrations" }],
+  "triggers": { "crons": ["17 3 * * *"] }
+}
