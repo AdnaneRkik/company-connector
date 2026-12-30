@@ -1,5 +1,5 @@
-// The made-up company. In a real project this file talks to the shop system, the ERP or the database instead.
-// Dates are counted from today, so the demo never gets old.
+// The example company. In a real project this file talks to the shop system, the ERP or the database instead.
+// Dates are counted from today, so the data never gets old.
 export const COMPANY = "Ostlebridge Supply";
 
 export const PRODUCTS = [

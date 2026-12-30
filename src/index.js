@@ -12,16 +12,16 @@ const BASE = settings.BASE_URL, WEEK = 7 * 86400;
 const SAFE = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "same-origin", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" };
 const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { ...SAFE, ...headers } });
 
-// ---------- Limits for the public demo. The free plan of Cloudflare allows 1,000 writes a day into the sign-in store. ----------
+// ---------- Limits for the public version. The free plan of Cloudflare allows 1,000 writes a day into the sign-in store. ----------
 const count = async (env, what) => (await env.DB.prepare("INSERT INTO counters (day, what, n) VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET n = n + 1 RETURNING n").bind(new Date().toISOString().slice(0, 10), what).first()).n;
 const PER_DAY = { register: 200, open: 250, allow: 110, visit: 2000 };
-const full = () => html(message("Too many visitors today", "This free demo has reached its limit. Please come back tomorrow."), 429);
+const full = () => html(message("Too many visitors today", "The limit for today is reached. Please come back tomorrow."), 429);
 async function tooMany(request, env, what) {
   if (env.LIMIT && !(await env.LIMIT.limit({ key: `${what}:${request.headers.get("CF-Connecting-IP")}` })).success) return true;
   return (await count(env, what)) > Number(env[`MAX_${what.toUpperCase()}`] || PER_DAY[what]);
 }
 
-// ---------- Browser session: which copy of the demo, and which person ----------
+// ---------- Browser session: which copy of the data, and which person ----------
 const COOKIE = "__Host-ostlebridge";
 const random = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, "-").replace(/\//g, "_");
 const hash = async (text) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -130,7 +130,7 @@ const provider = new OAuthProvider({
   apiRoute: "/mcp", apiHandler: mcp, defaultHandler: pages,
   authorizeEndpoint: "/authorize", tokenEndpoint: "/oauth/token", clientRegistrationEndpoint: "/oauth/register",
   scopesSupported: ["read", "changes", "offline_access"], requiredScopes: ["read"],
-  resourceMetadata: { resource: `${BASE}/mcp`, authorization_servers: [BASE], resource_name: "Ostlebridge Supply (demo)" },
+  resourceMetadata: { resource: `${BASE}/mcp`, authorization_servers: [BASE], resource_name: "Ostlebridge Supply" },
   clientIdMetadataDocumentEnabled: true, accessTokenTTL: 3600, refreshTokenTTL: WEEK, clientRegistrationTTL: 30 * 86400,
 });
 
@@ -144,7 +144,7 @@ async function cleanUp(env) {
 export default {
   async fetch(request, env, ctx) {
     if (request.method === "POST" && new URL(request.url).pathname === "/oauth/register" && (await tooMany(request, env, "register")))
-      return Response.json({ error: "temporarily_unavailable", error_description: "This demo has reached its limit. Please try again later." }, { status: 429 });
+      return Response.json({ error: "temporarily_unavailable", error_description: "The limit is reached. Please try again later." }, { status: 429 });
     return provider.fetch(request, env, ctx);
   },
   scheduled: (event, env) => cleanUp(env),
