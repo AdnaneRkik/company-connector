@@ -2,7 +2,7 @@
 
 An MCP server that lets people ask Claude or ChatGPT about company data. Everyone signs in and gets only what their role allows. The AI can ask for a change, and a manager approves it on a web page.
 
-This is a demo. Ostlebridge Supply, a wholesaler for kitchen equipment, and all its people, customers and orders are made up. [See the same question asked by three people](https://adnaneautomations.com/demos/company-connector/).
+Ostlebridge Supply, a wholesaler for kitchen equipment, is an example company with sample people, customers and orders. [See the same question asked by three people](https://adnaneautomations.com/demos/company-connector/).
 
 ![The page: one question, and the answers for sales, warehouse and manager](public/preview.png)
 
@@ -49,7 +49,7 @@ node scripts/page.mjs          makes the files of the page
 ```
 Connect Claude Code to it: `claude mcp add --transport http ostlebridge http://localhost:8787/mcp`, then `/mcp` to sign in.
 
-Claude on the web and ChatGPT need a public https address. The demo has been tested in Claude on the web and in Claude Code, not yet in ChatGPT. Create the database and the store (`npx wrangler d1 create company-connector`, `npx wrangler kv namespace create OAUTH_KV`), put their ids and your address into the `live` part of `wrangler.jsonc`, then:
+Claude on the web and ChatGPT need a public https address. It has been tested in Claude on the web and in Claude Code, not yet in ChatGPT. Create the database and the store (`npx wrangler d1 create company-connector`, `npx wrangler kv namespace create OAUTH_KV`), put their ids and your address into the `live` part of `wrangler.jsonc`, then:
 ```
 npx wrangler d1 migrations apply company-connector --env live --remote
 npx wrangler deploy --env live
@@ -59,4 +59,4 @@ npx wrangler deploy --env live
 - You pick a person instead of signing in with a password. In a real company this step is Microsoft, Google or another sign-in, and who may approve comes from there too.
 - The data is a small file. A real one connects a shop, an ERP or a database.
 - What a person may see goes to the AI company when they ask about it. The log keeps questions as they were sent.
-- The public demo takes a limited number of visitors and calls a day, so it stays inside Cloudflare's free plan. On that plan a call may take 10 ms of computing time. Most took about 5 ms, a few up to 26 ms, and all were answered.
+- The public version takes a limited number of visitors and calls a day, so it stays inside Cloudflare's free plan. On that plan a call may take 10 ms of computing time. Most took about 5 ms, a few up to 26 ms, and all were answered.

@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Company connector for Claude and ChatGPT: everyone sees only what they may | Adnane R. Automations</title>
-  <meta name="description" content="A secure MCP server that connects Claude or ChatGPT to company data. Each person signs in and gets only what their role allows, and changes wait for a manager. Demo with a made-up company." />
+  <meta name="description" content="A secure MCP server that connects Claude or ChatGPT to company data. Each person signs in and gets only what their role allows, and changes wait for a manager. With an example company." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/company-connector/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://adnaneautomations.com/demos/company-connector/" />
   <meta property="og:title" content="Company connector for Claude and ChatGPT: everyone sees only what they may" />
-  <meta property="og:description" content="A secure MCP server that connects Claude or ChatGPT to company data. Each person signs in and gets only what their role allows, and changes wait for a manager. Demo with a made-up company." />
+  <meta property="og:description" content="A secure MCP server that connects Claude or ChatGPT to company data. Each person signs in and gets only what their role allows, and changes wait for a manager. With an example company." />
   <meta property="og:image" content="https://adnaneautomations.com/demos/company-connector/share.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -28,9 +28,9 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/work">← All projects</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
-    <span class="tag">Demo with a made-up company</span>
+    <span class="tag">Example company, sample data</span>
     <h1>Connect Claude or ChatGPT to company data, with rights for each person</h1>
     <p class="lead">Ostlebridge Supply sells kitchen equipment. Its people ask Claude about orders, stock and customers. Everyone signs in, and the server gives out only what that person may see. Changes wait until a manager approves them.</p>
     <dl class="facts"><div><dt>Built with</dt><dd>MCP, OAuth, Cloudflare Workers</dd></div><div><dt>Useful when</dt><dd>Staff want to ask Claude about company data, safely</dd></div><div><dt>Test result</dt><dd>36 of 36 answers passed fixed checks, nothing given away</dd></div></dl>
@@ -64,7 +64,7 @@
         <li>Ask: "Which orders are late?" or "Give order 4103 10% off."</li>
         <li>Open the <a href="https://connector.adnaneautomations.com/approvals">approvals page</a> in the same browser, choose Marta, and approve it.</li>
       </ol>
-      <p class="muted">You get your own copy of the company, deleted after 7 days. In ChatGPT it is added as a custom MCP server with the same address. It was tested in Claude on the web and in Claude Code. ChatGPT uses the same standard, but this demo has not been tried there yet.</p>
+      <p class="muted">You get your own copy of the company, deleted after 7 days. In ChatGPT it is added as a custom MCP server with the same address. It was tested in Claude on the web and in Claude Code. ChatGPT uses the same standard, but it has not been tried there yet.</p>
     </section>
 
     <section class="panel">
@@ -92,7 +92,7 @@
       <h2>What to know before you use something like this</h2>
       <ul class="plain">
         <li>It uses the open MCP standard with OAuth sign-in, which both Claude and ChatGPT support. One server can serve both.</li>
-        <li>In this demo you pick a person. In your company this is your normal sign-in, for example Microsoft or Google.</li>
+        <li>Here you pick a person. In your company this is your normal sign-in, for example Microsoft or Google.</li>
         <li>The orders come from a small file. For you they would come from your shop, ERP or database, and the rights from your roles.</li>
         <li>Whatever a person may see goes to the AI company when they ask about it. Decide first which data may leave your systems at all.</li>
         <li>Every call is in the log, with person, app and result. Access of an app can be taken away with one click.</li>
