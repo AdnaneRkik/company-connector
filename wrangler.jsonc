@@ -8,7 +8,7 @@
   "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "local" }],
   "d1_databases": [{ "binding": "DB", "database_name": "company-connector", "database_id": "local", "migrations_dir": "migrations" }],
   "triggers": { "crons": ["17 3 * * *"] },
-  // The public demo: npx wrangler deploy --env live. For your own, use your address and the ids that wrangler shows when it creates the store and the database.
+  // The public version: npx wrangler deploy --env live. For your own, use your address and the ids that wrangler shows when it creates the store and the database.
   "env": {
     "live": {
       "name": "company-connector",

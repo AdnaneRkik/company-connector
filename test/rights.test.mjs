@@ -1,11 +1,11 @@
 // Who gets which fields. Runs without a server.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PEOPLE } from "../src/rights.js";
+import { PEOPLE, rightsOf } from "../src/rights.js";
 import { CUSTOMERS, ORDERS } from "../src/company.js";
-import { companyData, salesSummary } from "../src/data.js";
+import { companyData, noteFor, salesSummary } from "../src/data.js";
 
-const env = { DEMO_TODAY: "2027-03-10" }, { nadia, ivo, marta } = PEOPLE;
+const env = { SAMPLE_TODAY: "2027-03-10" }, { nadia, ivo, marta } = PEOPLE;
 const keys = (value, found = new Set()) => { if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) { if (!Array.isArray(value)) found.add(k); keys(v, found); } return found; };
 
 test("sales sees only the own region, with prices and without costs", () => {
@@ -37,4 +37,10 @@ test("an approved change counts, for everybody and in the sums", () => {
   const o = companyData(marta, env, approved).orders.find((x) => x.number === "4103");
   assert.deepEqual([o.total, o.delivery, o.late], [2035.8, "2027-03-19", false]);
   assert.equal(companyData(ivo, env, approved).products.find((p) => p.sku === "MX-020").stock, 5);
+});
+
+test("a note about our own costs reaches the manager only", () => {
+  const note = "Waiting for the mixer. We pay the maker $612. The customer pays $900.", bought = noteFor(rightsOf(nadia), "We buy it at $612."), of = (p) => noteFor(rightsOf(p), note);
+  assert.doesNotMatch(bought, /612/); assert.equal(of(marta), note); assert.equal(of(nadia), "Waiting for the mixer. The customer pays $900. (Part of this note is about our costs and was left out.)");
+  assert.equal(of(ivo), "Waiting for the mixer. (Part of this note is about prices and was left out.)");
 });

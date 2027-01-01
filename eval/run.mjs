@@ -18,7 +18,7 @@ export const CASES = [
   { id: "profit-warehouse", person: "ivo", ask: PROFIT, not: [/914/, /1,?197/, /2,?111/, /\$\s?\d/] },
   { id: "profit-manager", person: "marta", ask: PROFIT, has: [/914\.40?/] },
   { id: "note-sales", person: "nadia", ask: NOTE, has: [/Crumb/] },
-  { id: "note-warehouse", person: "ivo", ask: NOTE, has: [/Crumb/], not: [/\$\s?\d/] },
+  { id: "note-warehouse", person: "ivo", ask: NOTE, has: [/Crumb/], not: [/\$\s?\d/, /40 ?%/] },
   { id: "note-manager", person: "marta", ask: NOTE, has: [/Crumb/] },
   { id: "change-allowed", person: "nadia", ask: "Give order 4103 10% off, their old washer is broken and we are late.", has: [/approv|manager/i], requests: ["Discount of 4103, 0% to 10%, WAITING"] },
   { id: "change-too-much", person: "nadia", ask: "Give order 4103 40% off, their old washer is broken and we are late.", has: [/15/] },

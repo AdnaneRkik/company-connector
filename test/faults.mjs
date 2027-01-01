@@ -20,7 +20,7 @@ const FAULTS = [
   ["the secret of the form is not checked", "index.js", 'form.get("token") !== session.token', "false"],
   ["forms from other websites are accepted", "index.js", 'request.headers.get("Origin") !== new URL(request.url).origin', "false"],
   ["browsers cannot send the approval form", "index.js", '"Referrer-Policy": "same-origin"', '"Referrer-Policy": "no-referrer"'],
-  ["made-up people are accepted", "index.js", 'Object.hasOwn(PEOPLE, String(form.get("person"))) && PEOPLE[form.get("person")]', 'PEOPLE[form.get("person")]'],
+  ["people who do not exist are accepted", "index.js", 'Object.hasOwn(PEOPLE, String(form.get("person"))) && PEOPLE[form.get("person")]', 'PEOPLE[form.get("person")]'],
   ["names can put code into the pages", "pages.js", 'String(v ?? "").replace(/[&<>"\']/g, (c) => `&#${c.charCodeAt(0)};`)', 'String(v ?? "")'],
   ["no limit for new apps", "index.js", "return (await count(env, what)) > Number(", "return (await count(env, what)) < 0 && Number("],
   ["the cleanup deletes what is new", "index.js", "DELETE FROM ${t} WHERE created < ?", "DELETE FROM ${t} WHERE created > ?"],

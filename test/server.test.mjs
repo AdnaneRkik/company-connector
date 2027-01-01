@@ -16,7 +16,7 @@ test("without a key there is no access, only the way to the sign-in", async () =
   assert.match(r.headers.get("www-authenticate"), /resource_metadata="[^"]+oauth-protected-resource\/mcp"/);
   assert.equal((await rpc("made:up:key", "tools/list")).status, 401);
 });
-test("the page before the access names the app, the target and the rights, and cannot be framed", async () => {
+test("the page before the access names the app, the target and the permissions, and cannot be framed", async () => {
   const { shown } = await signIn(new Browser(), "ivo");
   for (const t of ["Test app", "app.example", "Nadia Sorrel", "purchase costs, profit, other regions"]) assert.ok(shown.text.includes(t), t);
   assert.match(shown.headers.get("content-security-policy"), /frame-ancestors 'none'/);
@@ -43,7 +43,7 @@ test("saying no gives no code", async () => {
   const r = await b.form(w.url, { handle, decision: "deny" });
   assert.match(r.location, /error=access_denied/);
 });
-test("a made-up person is refused", async () => {
+test("a person who does not exist is refused", async () => {
   const b = new Browser(), w = wish(await register()), shown = await b.go(w.url), handle = shown.text.match(/name="handle" value="([^"]+)"/)[1];
   for (const person of ["constructor", "__proto__", "boss", ""]) assert.equal((await b.form(w.url, { handle, person, decision: "allow" })).status, 400);
 });
@@ -180,7 +180,7 @@ test("the daily limit stops an app that runs wild", async () => {
   assert.match((await call(access_token, "my_access")).text, /200 calls a day/);
   assert.ok(!(await call(key.ivo, "my_access")).refused);
 });
-test("the public demo stops taking new apps when the limit of the day is reached", async () => {
+test("the public version stops taking new apps when the limit of the day is reached", async () => {
   let last; for (let i = 0; i < 61 && last?.error !== "temporarily_unavailable"; i++) last = await register();
   assert.equal(last.error, "temporarily_unavailable");
   assert.ok(!(await call(key.ivo, "my_access")).refused);

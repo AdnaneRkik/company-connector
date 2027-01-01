@@ -11,7 +11,7 @@ export async function startServer(today = TODAY) {
   const dir = mkdtempSync(join(tmpdir(), "connector-")), env = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
   const wrangler = "node_modules/wrangler/bin/wrangler.js";
   execFileSync(process.execPath, [wrangler, "d1", "migrations", "apply", "company-connector", "--local", "--persist-to", dir], { env, stdio: "ignore" });
-  const child = spawn(process.execPath, [wrangler, "dev", "--port", PORT, "--persist-to", dir, "--test-scheduled", "--var", `BASE_URL:${BASE}`, "--var", "MAX_REGISTER:60", "--var", `DEMO_TODAY:${today}`], { env, stdio: "ignore", detached: true });
+  const child = spawn(process.execPath, [wrangler, "dev", "--port", PORT, "--persist-to", dir, "--test-scheduled", "--var", `BASE_URL:${BASE}`, "--var", "MAX_REGISTER:60", "--var", `SAMPLE_TODAY:${today}`], { env, stdio: "ignore", detached: true });
   const stop = () => { try { process.kill(-child.pid); } catch {} rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
   for (let i = 0; i < 120; i++) {
     if (await fetch(BASE).then((r) => r.ok, () => false)) return stop;
