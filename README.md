@@ -1,5 +1,7 @@
 # Company connector for Claude (MCP server)
 
+[![Tests](https://github.com/AdnaneRkik/company-connector/actions/workflows/tests.yml/badge.svg)](https://github.com/AdnaneRkik/company-connector/actions/workflows/tests.yml)
+
 An MCP server that lets people ask Claude about company data. ChatGPT supports the same standard, but it has not been tried there yet. Everyone signs in and gets only what their role allows. The AI can ask for a change, and a manager approves it on a web page.
 
 Ostlebridge Supply, a wholesaler for kitchen equipment, is an example company with sample people, customers and orders. [See the same question asked by three people](https://adnaneautomations.com/demos/company-connector/).
